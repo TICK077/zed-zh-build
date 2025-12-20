@@ -1,0 +1,133 @@
+name: Build & Release Zed-ZH
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  prepare:
+    name: Prepare & Build
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: powershell
+
+    env:
+      CARGO_TERM_COLOR: always
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # -------------------
+      # Rust / Cargo 缓存
+      # -------------------
+      - name: Cache cargo registry
+        uses: actions/cache@v3
+        with:
+          path: ~/.cargo/registry
+          key: cargo-registry-${{ hashFiles('**/Cargo.lock') }}
+
+      - name: Cache cargo git checkouts
+        uses: actions/cache@v3
+        with:
+          path: ~/.cargo/git
+          key: cargo-git-${{ hashFiles('**/Cargo.lock') }}
+
+      - name: Cache target dir
+        uses: actions/cache@v3
+        with:
+          path: target
+          key: target-${{ hashFiles('**/Cargo.lock') }}
+
+      # -------------------
+      # Rust Toolchain
+      # -------------------
+      - name: Install Rust toolchain
+        uses: actions-rs/toolchain@v1
+        with:
+          toolchain: stable
+          override: true
+
+      # -------------------
+      # Build
+      # -------------------
+      - name: Build release executable
+        run: cargo build --release
+
+      # -------------------
+      # Clean unwanted files
+      # -------------------
+      - name: Remove unwanted files
+        run: |
+          $unwanted = @(
+            "README.md",
+            "CODE_OF_CONDUCT.md",
+            "CONTRIBUTING.md"
+          )
+          foreach ($file in $unwanted) {
+            if (Test-Path $file) {
+              Remove-Item $file -Force
+            }
+          }
+
+      # -------------------
+      # Prepare artifacts
+      # -------------------
+      - name: Prepare artifacts
+        run: |
+          $releaseDir = "$PWD/target/release"
+          $artifactDir = "$PWD/artifacts"
+          if (-Not (Test-Path $artifactDir)) {
+            New-Item -ItemType Directory -Path $artifactDir
+          }
+
+          # 自动寻找 exe
+          $exeFiles = Get-ChildItem $releaseDir -Filter *.exe | Where-Object { $_.Name -notlike "*-*" }
+          if ($exeFiles.Count -eq 0) {
+            Write-Error "No exe found in $releaseDir"
+            exit 1
+          }
+          # 取第一个 exe 作为主程序
+          Copy-Item $exeFiles[0].FullName "$artifactDir/zed_zh-x86_64.exe"
+
+          # 打包源码
+          Compress-Archive -Path "$PWD" -DestinationPath "$artifactDir/SourceCode.zip" -Force
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: zed_zh_artifacts
+          path: artifacts/
+
+  release:
+    name: Create GitHub Release
+    needs: prepare
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: zed_zh_artifacts
+          path: release_artifacts
+
+      - name: Create GitHub Release
+        id: create_release
+        uses: softprops/action-gh-release@v1
+        with:
+          tag_name: "v${{ github.run_number }}"
+          name: "Zed-ZH v${{ github.run_number }}"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Upload Release Assets
+        uses: softprops/action-gh-release@v1
+        with:
+          files: release_artifacts/*
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
