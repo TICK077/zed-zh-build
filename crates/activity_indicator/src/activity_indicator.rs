@@ -552,7 +552,7 @@ impl ActivityIndicator {
                         .into_any_element(),
                 ),
                 message: format!(
-                    "Checking for updates to {}...",
+                    "正在检查 {} 的更新...",
                     checking_for_update.iter().map(|name| name.as_ref()).fold(
                         String::new(),
                         |mut acc, s| {
@@ -680,7 +680,7 @@ impl ActivityIndicator {
                             .with_rotate_animation(3)
                             .into_any_element(),
                     ),
-                    message: "Checking for Zed updates…".to_string(),
+                    message: "检查 Zed 更新...".to_string(),
                     on_click: Some(Arc::new(|this, window, cx| {
                         this.dismiss_message(&DismissMessage, window, cx)
                     })),
@@ -692,7 +692,7 @@ impl ActivityIndicator {
                             .size(IconSize::Small)
                             .into_any_element(),
                     ),
-                    message: "Downloading Zed update…".to_string(),
+                    message: "正在下载 Zed 更新...".to_string(),
                     on_click: Some(Arc::new(|this, window, cx| {
                         this.dismiss_message(&DismissMessage, window, cx)
                     })),
@@ -705,7 +705,7 @@ impl ActivityIndicator {
                             .with_rotate_animation(3)
                             .into_any_element(),
                     ),
-                    message: "Installing Zed update…".to_string(),
+                    message: "正在安装 Zed 更新...".to_string(),
                     on_click: Some(Arc::new(|this, window, cx| {
                         this.dismiss_message(&DismissMessage, window, cx)
                     })),
@@ -713,7 +713,7 @@ impl ActivityIndicator {
                 }),
                 AutoUpdateStatus::Updated { version } => Some(Content {
                     icon: None,
-                    message: "Click to restart and update Zed".to_string(),
+                    message: "点击以重新启动并更新 Zed".to_string(),
                     on_click: Some(Arc::new(move |_, _, cx| workspace::reload(cx))),
                     tooltip_message: Some(Self::version_tooltip_message(version)),
                 }),
@@ -745,7 +745,7 @@ impl ActivityIndicator {
                             true,
                         ),
                         ExtensionOperation::Upgrade => (
-                            format!("Updating {extension_id} extension…"),
+                            format!("正在更新 {extension_id} 扩展..."),
                             IconName::Download,
                             false,
                         ),

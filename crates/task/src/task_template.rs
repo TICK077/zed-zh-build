@@ -349,7 +349,7 @@ fn substitute_all_template_variables_in_str<A: AsRef<str>>(
         // We should not error out, as they may come from user environment (e.g. $PATH). That means that the variable substitution might not be perfect.
         // If there's a default, we need to return the string verbatim as otherwise shellexpand will apply that default for us.
         if !default.is_empty() {
-            return Ok(Some(format!("${{{var}}}")));
+            return Ok(Some(format!("${var}")));
         }
         // Else we can just return None and that variable will be left as is.
         Ok(None)
@@ -900,12 +900,12 @@ mod tests {
         let task_with_defaults = TaskTemplate {
             label: "test with defaults".to_string(),
             command: format!(
-                "echo ${{{}}}",
+                "echo ${}",
                 VariableName::File.to_string() + ":fallback.txt"
             ),
             args: vec![
                 "${ZED_MISSING_VAR:default_value}".to_string(),
-                format!("${{{}}}", VariableName::Row.to_string() + ":42"),
+                format!("${}", VariableName::Row.to_string() + ":42"),
             ],
             ..TaskTemplate::default()
         };

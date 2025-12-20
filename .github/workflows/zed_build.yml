@@ -1,0 +1,73 @@
+# .github/workflows/build_release.yml
+name: Build & Release Zed-ZH
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: powershell
+
+    env:
+      CARGO_TERM_COLOR: always
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install Rust toolchain
+        uses: actions-rs/toolchain@v1
+        with:
+          toolchain: stable
+          override: true
+
+      - name: Build release executable
+        run: cargo build --release
+
+      - name: Prepare artifacts
+        run: |
+          $releaseDir = "$PWD/target/release"
+          $artifactDir = "$PWD/artifacts"
+          if (-Not (Test-Path $artifactDir)) { New-Item -ItemType Directory -Path $artifactDir }
+          Copy-Item "$releaseDir/zed.exe" "$artifactDir/zed_zh-x86_64.exe"
+          Compress-Archive -Path "$PWD" -DestinationPath "$artifactDir/SourceCode.zip" -Force
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v3
+        with:
+          name: zed_zh_artifacts
+          path: artifacts/
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v3
+        with:
+          name: zed_zh_artifacts
+          path: release_artifacts
+
+      - name: Create GitHub Release
+        id: create_release
+        uses: softprops/action-gh-release@v1
+        with:
+          tag_name: "v${{ github.run_number }}"
+          name: "Zed-ZH v${{ github.run_number }}"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Upload Release Assets
+        uses: softprops/action-gh-release@v1
+        with:
+          files: release_artifacts/*
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

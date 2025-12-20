@@ -2804,7 +2804,7 @@ impl Editor {
             cx,
             |e, _, _| match e.error_code() {
                 ErrorCode::RemoteUpgradeRequired => Some(format!(
-                "The remote instance of Zed does not support this yet. It must be upgraded to {}",
+                "远程的 Zed 实例目前不支持此功能。必须升级到 {}",
                 e.error_tag("required").unwrap_or("the latest version")
             )),
                 _ => None,
@@ -2884,7 +2884,7 @@ impl Editor {
         .detach_and_prompt_err("Failed to create buffer", window, cx, |e, _, _| {
             match e.error_code() {
                 ErrorCode::RemoteUpgradeRequired => Some(format!(
-                "The remote instance of Zed does not support this yet. It must be upgraded to {}",
+                "远程的 Zed 实例目前不支持此功能。必须升级到 {}",
                 e.error_tag("required").unwrap_or("the latest version")
             )),
                 _ => None,
@@ -18073,7 +18073,7 @@ impl Editor {
                 &editor,
                 workspace,
                 project_transaction,
-                format!("Rename: {} → {}", old_name, new_name),
+                format!("重命名：{} → {}", old_name, new_name),
                 cx,
             )
             .await?;
@@ -20937,7 +20937,7 @@ impl Editor {
                 .ok();
             }
             Err(err) => {
-                let message = format!("Failed to copy permalink: {err}");
+                let message = format!("复制永久链接失败：{err}");
 
                 anyhow::Result::<()>::Err(err).log_err();
 
@@ -21001,7 +21001,7 @@ impl Editor {
                 .ok();
             }
             Err(err) => {
-                let message = format!("Failed to open permalink: {err}");
+                let message = format!("打开永久链接失败：{err}");
 
                 anyhow::Result::<()>::Err(err).log_err();
 

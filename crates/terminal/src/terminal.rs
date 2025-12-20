@@ -2126,8 +2126,8 @@ impl Terminal {
                             };
                             format!("{process_file} — {process_name}")
                         })
-                        .unwrap_or_else(|| "Terminal".to_string()),
-                    TerminalType::DisplayOnly => "Terminal".to_string(),
+                        .unwrap_or_else(|| "终端".to_string()),
+                    TerminalType::DisplayOnly => "终端".to_string(),
                 }),
         }
     }
@@ -2283,11 +2283,11 @@ fn task_summary(task: &TaskState, error_code: Option<i32>) -> (bool, String, Str
         .replace('\n', "\r");
     let success = error_code == Some(0);
     let task_line = match error_code {
-        Some(0) => format!("{TASK_DELIMITER}Task `{escaped_full_label}` finished successfully"),
+        Some(0) => format!("{TASK_DELIMITER}任务 `{escaped_full_label}` 成功完成"),
         Some(error_code) => format!(
             "{TASK_DELIMITER}Task `{escaped_full_label}` finished with non-zero error code: {error_code}"
         ),
-        None => format!("{TASK_DELIMITER}Task `{escaped_full_label}` finished"),
+        None => format!("{TASK_DELIMITER}任务 `{escaped_full_label}` 完成"),
     };
     let escaped_command_label = task
         .spawned_task

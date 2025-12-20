@@ -10310,9 +10310,9 @@ async fn test_autoclose_and_auto_surround_pairs(cx: &mut TestAppContext) {
     });
     cx.assert_editor_state(
         &"
-            🏀{{{ˇ}}}
-            ε{{{ˇ}}}
-            ❤️{{{ˇ}}}
+            🏀{ˇ}
+            ε{ˇ}
+            ❤️{ˇ}
         "
         .unindent(),
     );
@@ -10323,9 +10323,9 @@ async fn test_autoclose_and_auto_surround_pairs(cx: &mut TestAppContext) {
     });
     cx.assert_editor_state(
         &"
-            🏀{{{)ˇ}}}
-            ε{{{)ˇ}}}
-            ❤️{{{)ˇ}}}
+            🏀{)ˇ}
+            ε{)ˇ}
+            ❤️{)ˇ}
         "
         .unindent(),
     );
@@ -10339,9 +10339,9 @@ async fn test_autoclose_and_auto_surround_pairs(cx: &mut TestAppContext) {
     });
     cx.assert_editor_state(
         &"
-            🏀{{{)}}}}ˇ
-            ε{{{)}}}}ˇ
-            ❤️{{{)}}}}ˇ
+            🏀{)}}ˇ
+            ε{)}}ˇ
+            ❤️{)}}ˇ
         "
         .unindent(),
     );
@@ -11038,9 +11038,9 @@ async fn test_surround_with_pair(cx: &mut TestAppContext) {
         assert_eq!(
             editor.text(cx),
             "
-                {{{a}}}
-                {{{b}}}
-                {{{c}}}
+                {a}
+                {b}
+                {c}
             "
             .unindent()
         );
@@ -11188,9 +11188,9 @@ async fn test_delete_autoclose_pair(cx: &mut TestAppContext) {
         assert_eq!(
             editor.text(cx),
             "
-                a{{_}}
-                b{{_}}
-                c{{_}}
+                a_
+                b_
+                c_
             "
             .unindent()
         );
@@ -12024,7 +12024,7 @@ async fn test_multibuffer_format_during_save(cx: &mut TestAppContext) {
     let sample_text_3 = sample_text(rows, cols, 'v');
     assert_eq!(
         sample_text_3,
-        "vvvv\nwwww\nxxxx\nyyyy\nzzzz\n{{{{\n||||\n}}}}\n~~~~\n\u{7f}\u{7f}\u{7f}\u{7f}"
+        "vvvv\nwwww\nxxxx\nyyyy\nzzzz\n{{\n||||\n}}\n~~~~\n\u{7f}\u{7f}\u{7f}\u{7f}"
     );
 
     let fs = FakeFs::new(cx.executor());
@@ -12189,7 +12189,7 @@ async fn test_multibuffer_format_during_save(cx: &mut TestAppContext) {
         .on_request::<lsp::request::Formatting, _, _>(move |params, _| async move {
             Ok(Some(vec![lsp::TextEdit::new(
                 lsp::Range::new(lsp::Position::new(0, 3), lsp::Position::new(1, 0)),
-                format!("[{} formatted]", params.text_document.uri),
+                format!("[{} 格式化]", params.text_document.uri),
             )]))
         })
         .detach();
@@ -16210,7 +16210,7 @@ async fn test_no_duplicated_completion_requests(cx: &mut TestAppContext) {
     let completion_item = lsp::CompletionItem {
         label: "Some".into(),
         kind: Some(lsp::CompletionItemKind::SNIPPET),
-        detail: Some("Wrap the expression in an `Option::Some`".to_string()),
+        detail: Some("将表达式包装在 `Option::Some` 中".to_string()),
         documentation: Some(lsp::Documentation::MarkupContent(lsp::MarkupContent {
             kind: lsp::MarkupKind::Markdown,
             value: "```rust\nSome(2)\n```".to_string(),
@@ -18449,7 +18449,7 @@ async fn test_completions_with_additional_edits(cx: &mut TestAppContext) {
     let completion_item = lsp::CompletionItem {
         label: "some".into(),
         kind: Some(lsp::CompletionItemKind::SNIPPET),
-        detail: Some("Wrap the expression in an `Option::Some`".to_string()),
+        detail: Some("将表达式包装在 `Option::Some` 中".to_string()),
         documentation: Some(lsp::Documentation::MarkupContent(lsp::MarkupContent {
             kind: lsp::MarkupKind::Markdown,
             value: "```rust\nSome(2)\n```".to_string(),
@@ -19831,7 +19831,7 @@ async fn test_multibuffer_reverts(cx: &mut TestAppContext) {
     let base_text_1 = "aaaa\nbbbb\ncccc\ndddd\neeee\nffff\ngggg\nhhhh\niiii\njjjj";
     let base_text_2 = "llll\nmmmm\nnnnn\noooo\npppp\nqqqq\nrrrr\nssss\ntttt\nuuuu";
     let base_text_3 =
-        "vvvv\nwwww\nxxxx\nyyyy\nzzzz\n{{{{\n||||\n}}}}\n~~~~\n\u{7f}\u{7f}\u{7f}\u{7f}";
+        "vvvv\nwwww\nxxxx\nyyyy\nzzzz\n{{\n||||\n}}\n~~~~\n\u{7f}\u{7f}\u{7f}\u{7f}";
 
     let text_1 = edit_first_char_of_every_line(base_text_1);
     let text_2 = edit_first_char_of_every_line(base_text_2);
@@ -19900,7 +19900,7 @@ async fn test_multibuffer_reverts(cx: &mut TestAppContext) {
 
     // When all ranges are selected, all buffer hunks are reverted.
     editor.update(cx, |editor, cx| {
-        assert_eq!(editor.text(cx), "aaaa\nbbbb\ncccc\ndddd\neeee\nffff\ngggg\nhhhh\niiii\njjjj\n\n\nllll\nmmmm\nnnnn\noooo\npppp\nqqqq\nrrrr\nssss\ntttt\nuuuu\n\n\nvvvv\nwwww\nxxxx\nyyyy\nzzzz\n{{{{\n||||\n}}}}\n~~~~\n\u{7f}\u{7f}\u{7f}\u{7f}\n\n");
+        assert_eq!(editor.text(cx), "aaaa\nbbbb\ncccc\ndddd\neeee\nffff\ngggg\nhhhh\niiii\njjjj\n\n\nllll\nmmmm\nnnnn\noooo\npppp\nqqqq\nrrrr\nssss\ntttt\nuuuu\n\n\nvvvv\nwwww\nxxxx\nyyyy\nzzzz\n{{\n||||\n}}\n~~~~\n\u{7f}\u{7f}\u{7f}\u{7f}\n\n");
     });
     buffer_1.update(cx, |buffer, _| {
         assert_eq!(buffer.text(), base_text_1);
@@ -19943,7 +19943,7 @@ async fn test_multibuffer_reverts(cx: &mut TestAppContext) {
     buffer_3.update(cx, |buffer, _| {
         assert_eq!(
             buffer.text(),
-            "Xvvv\nXwww\nXxxx\nXyyy\nXzzz\nX{{{\nX|||\nX}}}\nX~~~\nX\u{7f}\u{7f}\u{7f}"
+            "Xvvv\nXwww\nXxxx\nXyyy\nXzzz\nX{\nX|||\nX}\nX~~~\nX\u{7f}\u{7f}\u{7f}"
         );
     });
 
@@ -19974,7 +19974,7 @@ async fn test_multibuffer_in_navigation_history(cx: &mut TestAppContext) {
     let sample_text_3 = sample_text(rows, cols, 'v');
     assert_eq!(
         sample_text_3,
-        "vvvv\nwwww\nxxxx\nyyyy\nzzzz\n{{{{\n||||\n}}}}\n~~~~\n\u{7f}\u{7f}\u{7f}\u{7f}"
+        "vvvv\nwwww\nxxxx\nyyyy\nzzzz\n{{\n||||\n}}\n~~~~\n\u{7f}\u{7f}\u{7f}\u{7f}"
     );
 
     let buffer_1 = cx.new(|cx| Buffer::local(sample_text_1.clone(), cx));

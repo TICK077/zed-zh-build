@@ -370,14 +370,14 @@ impl Platform for WindowsPlatform {
             $pidToWaitFor = {}
             $exePath = "{}"
 
-            while ($true) {{
+            while ($true) 
                 $process = Get-Process -Id $pidToWaitFor -ErrorAction SilentlyContinue
-                if (-not $process) {{
+                if (-not $process) 
                     Start-Process -FilePath $exePath
                     break
-                }}
+                
                 Start-Sleep -Seconds 0.1
-            }}
+            
             "#,
             pid,
             app_path.display(),

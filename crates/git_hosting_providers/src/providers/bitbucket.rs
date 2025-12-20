@@ -174,14 +174,14 @@ impl GitHostingProvider for Bitbucket {
         if self.is_self_hosted() {
             return format!("{line}");
         }
-        format!("lines-{line}")
+        format!("行-{line}")
     }
 
     fn format_line_numbers(&self, start_line: u32, end_line: u32) -> String {
         if self.is_self_hosted() {
             return format!("{start_line}-{end_line}");
         }
-        format!("lines-{start_line}:{end_line}")
+        format!("行-{start_line}:{end_line}")
     }
 
     fn parse_remote_url(&self, url: &str) -> Option<ParsedGitRemote> {

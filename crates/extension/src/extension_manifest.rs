@@ -323,7 +323,7 @@ impl ExtensionManifest {
             })?;
 
             serde_json::from_str::<OldExtensionManifest>(&manifest_content)
-                .with_context(|| format!("invalid extension.json for extension {extension_name}"))
+                .with_context(|| format!("扩展 {extension_name} 的 extension.json 无效"))
                 .map(|manifest_json| manifest_from_old_manifest(manifest_json, extension_name))
         } else {
             anyhow::bail!("No extension manifest found for extension {extension_name}")

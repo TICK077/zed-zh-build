@@ -40,7 +40,7 @@ use workspace::{
 use anyhow::{Result, anyhow};
 use zed_actions::assistant::InlineAssist;
 
-const TERMINAL_PANEL_KEY: &str = "TerminalPanel";
+const TERMINAL_PANEL_KEY: &str = "终端面板";
 
 actions!(
     terminal_panel,
@@ -212,7 +212,7 @@ impl TerminalPanel {
                             }))
                             .tooltip(move |_window, cx| {
                                 Tooltip::for_action(
-                                    if zoomed { "Zoom Out" } else { "Zoom In" },
+                                    if zoomed { "缩小" } else { "放大" },
                                     &ToggleZoom,
                                     cx,
                                 )
@@ -1667,7 +1667,7 @@ impl Panel for TerminalPanel {
     }
 
     fn persistent_name() -> &'static str {
-        "TerminalPanel"
+        "终端面板"
     }
 
     fn panel_key() -> &'static str {
@@ -1685,7 +1685,7 @@ impl Panel for TerminalPanel {
     }
 
     fn icon_tooltip(&self, _window: &Window, _cx: &App) -> Option<&'static str> {
-        Some("Terminal Panel")
+        Some("终端面板")
     }
 
     fn toggle_action(&self) -> Box<dyn gpui::Action> {

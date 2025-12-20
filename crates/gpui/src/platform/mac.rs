@@ -127,7 +127,7 @@ impl From<Range<usize>> for NSRange {
 unsafe impl objc::Encode for NSRange {
     fn encode() -> objc::Encoding {
         let encoding = format!(
-            "{{NSRange={}{}}}",
+            "NSRange={}{}",
             NSUInteger::encode().as_str(),
             NSUInteger::encode().as_str()
         );

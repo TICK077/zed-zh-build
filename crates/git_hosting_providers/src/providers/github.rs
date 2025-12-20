@@ -121,7 +121,7 @@ impl Github {
         let mut response = client
             .send(request.body(AsyncBody::default())?)
             .await
-            .with_context(|| format!("error fetching GitHub commit details at {:?}", url))?;
+            .with_context(|| format!("在 {:?} 处获取 GitHub 提交详情时出错", url))?;
 
         let mut body = Vec::new();
         response.body_mut().read_to_end(&mut body).await?;

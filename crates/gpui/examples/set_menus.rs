@@ -86,7 +86,7 @@ fn set_app_menus(cx: &mut App) {
             MenuItem::action(ViewMode::Grid, ToggleCheck)
                 .checked(app_state.view_mode == ViewMode::Grid),
             MenuItem::separator(),
-            MenuItem::action("Quit", Quit),
+            MenuItem::action("退出", Quit),
         ],
     }]);
 }

@@ -246,7 +246,7 @@ impl VsCodeThemeConverter {
                         .scope
                         .as_ref()
                         .map(|scope| format!("{:?}", scope)))
-                    .unwrap_or_else(|| "no identifier".to_string())
+                    .unwrap_or_else(|| "无标识符".to_string())
             );
 
             let highlight_style = HighlightStyleContent {
