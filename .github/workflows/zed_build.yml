@@ -16,12 +16,18 @@ jobs:
 
     env:
       CARGO_TERM_COLOR: always
+      CARGO_HOME: D:\cargo
+      CARGO_TARGET_DIR: D:\target
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
+      - name: Enable long paths on Windows
+        run: |
+          reg add "HKLM\SYSTEM\CurrentControlSet\Control\FileSystem" /v LongPathsEnabled /t REG_DWORD /d 1 /f
 
       - name: Install Rust toolchain
         uses: actions-rs/toolchain@v1
@@ -34,11 +40,11 @@ jobs:
 
       - name: Prepare artifacts
         run: |
-          $releaseDir = "$PWD/target/release"
-          $artifactDir = "$PWD/artifacts"
+          $releaseDir = "$PWD\target\release"
+          $artifactDir = "$PWD\artifacts"
           if (-Not (Test-Path $artifactDir)) { New-Item -ItemType Directory -Path $artifactDir }
-          Copy-Item "$releaseDir/zed.exe" "$artifactDir/zed_zh-x86_64.exe"
-          Compress-Archive -Path "$PWD" -DestinationPath "$artifactDir/SourceCode.zip" -Force
+          Copy-Item "$releaseDir\zed.exe" "$artifactDir\zed_zh-x86_64.exe"
+          Compress-Archive -Path "$PWD" -DestinationPath "$artifactDir\SourceCode.zip" -Force
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
