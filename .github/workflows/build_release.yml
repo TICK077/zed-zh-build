@@ -1,3 +1,4 @@
+# .github/workflows/build_release.yml
 name: Build & Release Zed-ZH
 
 on:
@@ -7,8 +8,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  prepare:
-    name: Prepare & Build
+  build:
     runs-on: windows-latest
     defaults:
       run:
@@ -16,6 +16,8 @@ jobs:
 
     env:
       CARGO_TERM_COLOR: always
+      CARGO_HOME: C:/c/cargo
+      RUSTUP_HOME: C:/c/rustup
 
     steps:
       - name: Checkout repository
@@ -23,29 +25,34 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Prepare Cargo & Rustup directories
+        run: |
+          New-Item -ItemType Directory -Path C:/c/cargo -Force
+          New-Item -ItemType Directory -Path C:/c/rustup -Force
+
       # -------------------
-      # Rust / Cargo 缓存
+      # Cargo 缓存并行
       # -------------------
       - name: Cache cargo registry
         uses: actions/cache@v3
         with:
-          path: ~/.cargo/registry
+          path: C:/c/cargo/registry
           key: cargo-registry-${{ hashFiles('**/Cargo.lock') }}
 
       - name: Cache cargo git checkouts
         uses: actions/cache@v3
         with:
-          path: ~/.cargo/git
+          path: C:/c/cargo/git
           key: cargo-git-${{ hashFiles('**/Cargo.lock') }}
 
-      - name: Cache target dir
+      - name: Cache target directory
         uses: actions/cache@v3
         with:
           path: target
           key: target-${{ hashFiles('**/Cargo.lock') }}
 
       # -------------------
-      # Rust Toolchain
+      # Rust
       # -------------------
       - name: Install Rust toolchain
         uses: actions-rs/toolchain@v1
@@ -54,26 +61,10 @@ jobs:
           override: true
 
       # -------------------
-      # Build
+      # Build exe
       # -------------------
       - name: Build release executable
         run: cargo build --release
-
-      # -------------------
-      # Clean unwanted files
-      # -------------------
-      - name: Remove unwanted files
-        run: |
-          $unwanted = @(
-            "README.md",
-            "CODE_OF_CONDUCT.md",
-            "CONTRIBUTING.md"
-          )
-          foreach ($file in $unwanted) {
-            if (Test-Path $file) {
-              Remove-Item $file -Force
-            }
-          }
 
       # -------------------
       # Prepare artifacts
@@ -82,20 +73,10 @@ jobs:
         run: |
           $releaseDir = "$PWD/target/release"
           $artifactDir = "$PWD/artifacts"
-          if (-Not (Test-Path $artifactDir)) {
-            New-Item -ItemType Directory -Path $artifactDir
-          }
-
-          # 自动寻找 exe
-          $exeFiles = Get-ChildItem $releaseDir -Filter *.exe | Where-Object { $_.Name -notlike "*-*" }
-          if ($exeFiles.Count -eq 0) {
-            Write-Error "No exe found in $releaseDir"
-            exit 1
-          }
-          # 取第一个 exe 作为主程序
-          Copy-Item $exeFiles[0].FullName "$artifactDir/zed_zh-x86_64.exe"
-
-          # 打包源码
+          if (-Not (Test-Path $artifactDir)) { New-Item -ItemType Directory -Path $artifactDir }
+          # Release exe
+          Copy-Item "$releaseDir/zed.exe" "$artifactDir/zed_zh-x86_64.exe"
+          # Source code zip
           Compress-Archive -Path "$PWD" -DestinationPath "$artifactDir/SourceCode.zip" -Force
 
       - name: Upload artifacts
@@ -105,10 +86,8 @@ jobs:
           path: artifacts/
 
   release:
-    name: Create GitHub Release
-    needs: prepare
+    needs: build
     runs-on: ubuntu-latest
-
     steps:
       - name: Download build artifacts
         uses: actions/download-artifact@v4
