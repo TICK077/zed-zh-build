@@ -7,6 +7,9 @@ on:
       - main
   workflow_dispatch:
 
+permissions:
+  contents: write  # 确保 release 可以推送
+
 jobs:
   build:
     runs-on: windows-latest
@@ -31,7 +34,7 @@ jobs:
           New-Item -ItemType Directory -Path C:/c/rustup -Force
 
       # -------------------
-      # Cargo 缓存并行
+      # Cargo 缓存
       # -------------------
       - name: Cache cargo registry
         uses: actions/cache@v3
@@ -99,14 +102,15 @@ jobs:
         id: create_release
         uses: softprops/action-gh-release@v1
         with:
-          tag_name: "v${{ github.run_number }}"
-          name: "Zed-ZH v${{ github.run_number }}"
+          # 使用 github.run_number + run_id 保证唯一 tag 避免 403
+          tag_name: "v${{ github.run_number }}-${{ github.run_id }}"
+          name: "Zed-ZH v${{ github.run_number }}-${{ github.run_id }}"
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.TOKEN }}
 
       - name: Upload Release Assets
         uses: softprops/action-gh-release@v1
         with:
           files: release_artifacts/*
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.TOKEN }}
