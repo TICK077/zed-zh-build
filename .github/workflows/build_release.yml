@@ -91,26 +91,39 @@ jobs:
   release:
     needs: build
     runs-on: ubuntu-latest
+  
+    permissions:
+      contents: write   # ⚠️ 非常关键，没有这个一定 403
+  
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+  
       - name: Download build artifacts
         uses: actions/download-artifact@v4
         with:
           name: zed_zh_artifacts
           path: release_artifacts
-
+  
+      # -------------------
+      # 创建 tag
+      # -------------------
+      - name: Create git tag
+        run: |
+          TAG="v${{ github.run_number }}"
+          git tag $TAG
+          git push origin $TAG
+  
+      # -------------------
+      # 创建 Release
+      # -------------------
       - name: Create GitHub Release
-        id: create_release
         uses: softprops/action-gh-release@v1
         with:
-          # 使用 github.run_number + run_id 保证唯一 tag 避免 403
-          tag_name: "v${{ github.run_number }}-${{ github.run_id }}"
-          name: "Zed-ZH v${{ github.run_number }}-${{ github.run_id }}"
-        env:
-          GITHUB_TOKEN: ${{ secrets.TOKEN }}
-
-      - name: Upload Release Assets
-        uses: softprops/action-gh-release@v1
-        with:
+          tag_name: "v${{ github.run_number }}"
+          name: "Zed-ZH v${{ github.run_number }}"
           files: release_artifacts/*
         env:
           GITHUB_TOKEN: ${{ secrets.TOKEN }}
